@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Londeka's Snake and Leaders</title>
+<meta name="claude:search" content="A pink and white Snakes and Ladders board game for 2 to 4 players with an animated 3D dice, illustrated snakes and ladders, a scoreboard, activity log and confetti win screen. Also known as Chutes and Ladders.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#fff5f8;--bg2:#ffe4ec;--card:rgba(255,255,255,.72);--ink:#4a1030;--berry:#831843;--rose:#db2777;--line:rgba(219,39,119,.25);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a0f1d;--bg2:#3d1330;--card:rgba(70,22,48,.7);--ink:#ffe4ec;--berry:#fbcfe8;--line:rgba(249,168,212,.3)}}
+:root[data-theme="dark"]{--bg1:#2a0f1d;--bg2:#3d1330;--card:rgba(70,22,48,.7);--ink:#ffe4ec;--berry:#fbcfe8;--line:rgba(249,168,212,.3)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font-family:Quicksand,system-ui,sans-serif;font-weight:600;padding:20px 16px 40px}
+h1{font-family:Fredoka,system-ui,sans-serif;font-weight:700;text-align:center;color:var(--berry);font-size:clamp(28px,5.4vw,56px);margin:6px 0 22px;letter-spacing:.5px;text-shadow:0 3px 0 rgba(244,114,182,.35)}
+.main{display:grid;grid-template-columns:minmax(0,620px) 340px;gap:28px;justify-content:center;align-items:start;max-width:1040px;margin:0 auto}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,620px)}}
+.board{position:relative;aspect-ratio:1/1;width:100%;margin-bottom:44px;border-radius:6px;box-shadow:0 0 0 6px #db2777,0 0 0 11px #fff,0 0 0 14px #831843,0 24px 50px rgba(131,24,67,.3)}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);overflow:hidden;border-radius:4px}
+.cell{position:relative;background:#fff;color:#831843;font-family:Fredoka,sans-serif;font-size:clamp(9px,1.9vw,15px);padding:3px 5px}
+.cell.p{background:#f9a8d4}.cell.q{background:#f472b6}
+.cell.w{background:#fff}
+.cell.s{background:repeating-linear-gradient(45deg,#fde68a,#fde68a 6px,#fff 6px,#fff 12px)}
+#fx,#tk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tk{overflow:visible}
+.tok{position:absolute;width:4.6%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:2.5px solid #fff;box-shadow:0 3px 8px rgba(80,10,40,.45),inset 0 -4px 6px rgba(0,0,0,.15),inset 0 3px 5px rgba(255,255,255,.4);display:grid;place-items:center;color:#fff;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(9px,2vw,15px);transition:left .18s ease,top .18s ease;z-index:2}
+.tok.hop{animation:hop .18s ease}
+@keyframes hop{50%{translate:0 -9px}}
+.panel{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 14px 40px rgba(219,39,119,.16);display:flex;flex-direction:column;gap:14px}
+.lbl{font-family:Fredoka,sans-serif;font-size:14px;color:var(--berry);margin-bottom:6px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:2px solid #db2777;background:transparent;color:var(--berry);font:600 15px Fredoka,sans-serif;border-radius:12px;padding:7px 0;cursor:pointer}
+.seg button.on{background:#db2777;color:#fff}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.names input{width:100%;min-width:0;border:2px solid var(--line);border-left:8px solid var(--c);border-radius:10px;padding:6px 8px;font:600 14px Quicksand,sans-serif;background:rgba(255,255,255,.85);color:#4a1030}
+.banner{border-radius:14px;padding:11px;text-align:center;font:600 18px Fredoka,sans-serif;color:#fff;box-shadow:0 5px 14px rgba(0,0,0,.18);transition:background .3s}
+.dicewrap{display:flex;align-items:center;gap:16px}
+.scene{width:76px;height:76px;perspective:420px;flex:none;display:grid;place-items:center}
+.cube{width:60px;height:60px;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.3,1)}
+.face{position:absolute;inset:0;background:linear-gradient(145deg,#fff,#ffe4ef);border:2px solid #f9a8d4;border-radius:12px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;box-shadow:inset 0 0 10px rgba(219,39,119,.18)}
+.face i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f472b6,#831843);place-self:center}
+.f1{transform:translateZ(30px)}.f6{transform:rotateY(180deg) translateZ(30px)}.f2{transform:rotateY(90deg) translateZ(30px)}
+.f5{transform:rotateY(-90deg) translateZ(30px)}.f3{transform:rotateX(90deg) translateZ(30px)}.f4{transform:rotateX(-90deg) translateZ(30px)}
+.btn{font:700 20px Fredoka,sans-serif;border:0;color:#fff;border-radius:16px;padding:15px 18px;cursor:pointer;background:linear-gradient(#f472b6,#db2777);box-shadow:0 6px 0 #9d174d,0 10px 18px rgba(157,23,77,.35);transition:transform .08s,box-shadow .08s;flex:1}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #9d174d}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,.seg button:focus-visible{outline:3px solid #831843;outline-offset:2px}
+.sb{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:10px;padding:6px 9px;border-radius:12px;background:rgba(255,255,255,.55);color:#4a1030;border:2px solid transparent}
+.row.on{border-color:var(--c);background:#fff}
+.row .tok{position:static;transform:none;width:28px;transition:none;font-size:13px;flex:none}
+.row b{flex:1;font-family:Fredoka,sans-serif;font-weight:500}
+.log{height:112px;overflow:auto;font-size:13.5px;display:flex;flex-direction:column;gap:4px;padding-right:4px}
+.log div{padding:4px 8px;border-radius:8px;background:rgba(244,114,182,.14)}
+.reset{background:transparent;border:2px solid #db2777;color:var(--berry);font:600 16px Fredoka,sans-serif;border-radius:12px;padding:9px;cursor:pointer}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(131,24,67,.45);z-index:50;padding:20px}
+.modal.show{display:grid}
+.mc{background:#fff;color:#831843;border-radius:26px;padding:32px 40px;text-align:center;border:6px solid #db2777;box-shadow:0 0 0 6px #fff,0 30px 60px rgba(0,0,0,.4);font-family:Fredoka,sans-serif}
+.mc h2{margin:6px 0;font-size:34px}.mc p{font-family:Quicksand;font-weight:700;margin:0 0 18px}
+@media(prefers-reduced-motion:reduce){.cube{transition:none}.tok.hop{animation:none}}
+</style>
+</head>
+<body>
+<h1>Londeka's Snake and Leaders</h1>
+<div class="main">
+  <div class="board" id="board">
+    <div class="grid" id="grid"></div>
+    <svg id="fx" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+    <div id="tk"></div>
+  </div>
+  <aside class="panel">
+    <div><div class="lbl">Players</div>
+      <div class="seg" id="seg"></div>
+      <div class="names" id="names"></div></div>
+    <div class="banner" id="banner"></div>
+    <div class="dicewrap">
+      <div class="scene"><div class="cube" id="cube"></div></div>
+      <button class="btn" id="roll">Roll Dice</button>
+    </div>
+    <div class="sb" id="sb"></div>
+    <div><div class="lbl">Activity</div><div class="log" id="log" aria-live="polite"></div></div>
+    <button class="reset" id="reset">New Game</button>
+  </aside>
+</div>
+<div class="modal" id="modal"><div class="mc"><div style="font-size:54px">🎉</div><h2 id="wt"></h2><p>reached 100 and won the game!</p><button class="btn" id="again" style="width:100%">Play Again</button></div></div>
+<canvas id="cf"></canvas>
+<script>
+const LADDERS={8:30,11:29,21:42,26:35,33:51,37:64,41:60,44:77,58:78,66:88,79:82};
+const SNAKES={14:4,39:17,43:23,61:40,70:50,75:57,85:65,86:74,95:67,97:76,98:78};
+const PL=[{c:'#ec4899',n:'Londeka'},{c:'#8b5cf6',n:'Thandi'},{c:'#14b8a6',n:'Naledi'},{c:'#f97316',n:'Zinhle'}];
+const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* tile number -> centre on the 0-1000 SVG viewBox (0 = start spot below tile 1) */
+function getTileCenter(n){
+  if(n<1) return {x:50,y:1050};
+  const i=n-1, r=Math.floor(i/10); let c=i%10; if(r%2) c=9-c;
+  return {x:c*100+50, y:(9-r)*100+50};
+}
+
+/* board tiles */
+let h='';
+for(let r=9;r>=0;r--)for(let c=0;c<10;c++){
+  const n=r*10+(r%2?10-c:c+1);
+  h+=`<div class="cell ${(r+c)%2?'p':'w'}${n==100?' s':''}">${n}</div>`;
+}
+$('#grid').innerHTML=h;
+
+/* snakes & ladders art */
+function ladder(a,b){
+  const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy*14,ny=ux*14;
+  const s={x:a.x+ux*16,y:a.y+uy*16},e={x:b.x-ux*16,y:b.y-uy*16},len=L-32,k=Math.max(3,Math.floor(len/40));
+  let g='<g filter="url(#sh)">';
+  for(let i=0;i<=k;i++){const t=i/k,px=s.x+(e.x-s.x)*t,py=s.y+(e.y-s.y)*t;
+    g+=`<line x1="${px-nx}" y1="${py-ny}" x2="${px+nx}" y2="${py+ny}" stroke="#9d5c4a" stroke-width="9" stroke-linecap="round"/><line x1="${px-nx}" y1="${py-ny}" x2="${px+nx}" y2="${py+ny}" stroke="#f6c1a8" stroke-width="5" stroke-linecap="round"/>`;}
+  for(const m of[-1,1])g+=`<line x1="${s.x+m*nx}" y1="${s.y+m*ny}" x2="${e.x+m*nx}" y2="${e.y+m*ny}" stroke="#8a4a3a" stroke-width="10" stroke-linecap="round"/><line x1="${s.x+m*nx}" y1="${s.y+m*ny}" x2="${e.x+m*nx}" y2="${e.y+m*ny}" stroke="url(#rg)" stroke-width="6" stroke-linecap="round"/>`;
+  return g+'</g>';
+}
+const COL=['#22c55e','#a855f7','#f59e0b','#06b6d4','#ef4444','#3b82f6','#84cc16','#f43f5e','#14b8a6','#eab308','#8b5cf6'];
+function snake(from,to,i){
+  const a=getTileCenter(from),b=getTileCenter(to),dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
+  const nx=-dy/L,ny=dx/L,off=Math.min(110,L*.38)*(i%2?1:-1);
+  const c1={x:a.x+dx*.33+nx*off,y:a.y+dy*.33+ny*off},c2={x:a.x+dx*.66-nx*off,y:a.y+dy*.66-ny*off};
+  const B=t=>{const u=1-t;return{x:u*u*u*a.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*b.x,y:u*u*u*a.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*b.y}};
+  const N=40,Lf=[],Rt=[],mid=[];
+  for(let k=0;k<=N;k++){const t=k/N,p=B(t),q=B(Math.min(1,t+.01)),p0=B(Math.max(0,t-.01));
+    let tx=q.x-p0.x,ty=q.y-p0.y;const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+    const w=2.5+13*Math.pow(1-t,.8);
+    Lf.push(`${(p.x-ty*w).toFixed(1)} ${(p.y+tx*w).toFixed(1)}`);Rt.push(`${(p.x+ty*w).toFixed(1)} ${(p.y-tx*w).toFixed(1)}`);
+    if(k%4==2&&k<N-3)mid.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(w*.45).toFixed(1)}" fill="#fff" opacity=".5"/>`);}
+  const col=COL[i%COL.length],ang=Math.atan2(a.y-c1.y,a.x-c1.x)*180/Math.PI;
+  return `<g filter="url(#sh)"><path d="M${Lf.join('L')}L${Rt.reverse().join('L')}Z" fill="${col}" stroke="rgba(0,0,0,.3)" stroke-width="2.5" stroke-linejoin="round"/>${mid.join('')}
+  <g transform="translate(${a.x} ${a.y}) rotate(${ang})"><path d="M26 0L46 0M46 0L55 -7M46 0L55 7" stroke="#e11d48" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="5" cy="0" rx="27" ry="21" fill="${col}" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/>
+  <circle cx="14" cy="-11" r="7.5" fill="#fff"/><circle cx="14" cy="11" r="7.5" fill="#fff"/><circle cx="16" cy="-11" r="3.6" fill="#2b0a1c"/><circle cx="16" cy="11" r="3.6" fill="#2b0a1c"/>
+  <circle cx="17" cy="-12" r="1.2" fill="#fff"/><circle cx="17" cy="10" r="1.2" fill="#fff"/><circle cx="-2" cy="-14" r="4" fill="#fb7185" opacity=".6"/><circle cx="-2" cy="14" r="4" fill="#fb7185" opacity=".6"/></g></g>`;
+}
+let art=`<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2" dy="5" stdDeviation="3.5" flood-color="#831843" flood-opacity=".4"/></filter><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcd5c5"/><stop offset=".5" stop-color="#e8a58f"/><stop offset="1" stop-color="#c98270"/></linearGradient></defs>`;
+for(const f in LADDERS)art+=ladder(getTileCenter(+f),getTileCenter(LADDERS[f]));
+Object.keys(SNAKES).forEach((f,i)=>art+=snake(+f,SNAKES[f],i));
+$('#fx').innerHTML=art;
+
+/* dice */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+$('#cube').innerHTML=[1,2,3,4,5,6].map(v=>`<div class="face f${v}">${[...Array(9).keys()].map(k=>PIPS[v].includes(k)?'<i></i>':'<span></span>').join('')}</div>`).join('');
+const ROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};
+let spin=0;
+function showDie(v,tumble){const[x,y]=ROT[v];if(tumble)spin+=720;$('#cube').style.transform=`rotateX(${x+spin}deg) rotateY(${y+spin}deg)`;}
+showDie(1,false);
+
+/* state */
+let count=2,cur=0,busy=false,P=[];
+const names=PL.map(p=>p.n);
+function build(){
+  $('#seg').innerHTML=[2,3,4].map(n=>`<button class="${n==count?'on':''}" data-n="${n}">${n} players</button>`).join('');
+  $('#names').innerHTML=PL.slice(0,count).map((p,i)=>`<input style="--c:${p.c}" value="${names[i]}" maxlength="12" aria-label="Player ${i+1} name" data-i="${i}">`).join('');
+}
+function newGame(){
+  P=PL.slice(0,count).map((p,i)=>({c:p.c,pos:0,i}));cur=0;busy=false;
+  $('#modal').classList.remove('show');
+  $('#tk').innerHTML=P.map((p,i)=>`<div class="tok" id="t${i}" style="background:radial-gradient(circle at 35% 30%,#fff6,${p.c} 55%)"><span></span></div>`).join('');
+  $('#log').innerHTML='';log('Roll the dice to begin. Land exactly on 100 to win!');
+  layout();ui();$('#roll').disabled=false;
+}
+const nm=i=>(names[i]||'').trim()||'Player '+(i+1);
+function layout(){
+  P.forEach((p,i)=>{
+    const same=P.filter(q=>q.pos==p.pos),k=same.indexOf(p),n=same.length;
+    const o=n==1?[0,0]:[[-2.4,-2.4],[2.4,-2.4],[-2.4,2.4],[2.4,2.4]][k];
+    const c=getTileCenter(p.pos),el=$('#t'+i);
+    el.style.left=(c.x/10+o[0])+'%';el.style.top=(c.y/10+o[1])+'%';
+    el.firstChild.textContent=nm(i)[0].toUpperCase();
+  });
+}
+function ui(){
+  const b=$('#banner');b.style.background=P[cur].c;b.textContent=`🎲 ${nm(cur)}’s turn`;
+  $('#sb').innerHTML=P.map((p,i)=>`<div class="row ${i==cur?'on':''}" style="--c:${p.c}"><div class="tok" style="background:${p.c}"><span>${nm(i)[0].toUpperCase()}</span></div><b>${nm(i)}</b><span>${p.pos?'Tile '+p.pos:'Start'}</span></div>`).join('');
+}
+function log(t){const d=document.createElement('div');d.textContent=t;const l=$('#log');l.appendChild(d);l.scrollTop=l.scrollHeight;}
+
+async function roll(){
+  if(busy)return;busy=true;$('#roll').disabled=true;
+  const v=1+Math.floor(Math.random()*6);showDie(v,true);await sleep(650);
+  const p=P[cur],el=$('#t'+cur),start=p.pos;let q=p.pos;
+  for(let s=0;s<v;s++){q++;p.pos=q<=100?q:200-q;layout();el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');await sleep(180);}
+  let msg=`${nm(cur)} rolled a ${v}`;
+  if(start+v>100)msg+=' and bounced back from 100';
+  const f=p.pos,jump=LADDERS[f]||SNAKES[f];
+  if(jump){await sleep(200);el.style.transition='left .7s ease-in-out,top .7s ease-in-out';p.pos=jump;layout();await sleep(750);el.style.transition='';
+    msg+=LADDERS[f]?` and climbed a ladder from ${f} to ${jump}!`:` and slid down a snake from ${f} to ${jump}!`;}
+  else msg+=` and landed on ${f}.`;
+  log(msg);
+  if(p.pos==100){ui();win(cur);return;}
+  cur=(cur+1)%P.length;ui();busy=false;$('#roll').disabled=false;
+}
+function win(i){$('#wt').textContent=`${nm(i)} wins!`;log(`${nm(i)} reached 100 and won!`);$('#modal').classList.add('show');confetti();}
+
+/* confetti */
+function confetti(){
+  const cv=$('#cf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#ec4899','#8b5cf6','#14b8a6','#f97316','#fde047','#fff','#db2777'];
+  const ps=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*20,vy:-Math.random()*17-4,s:5+Math.random()*7,c:cols[Math.random()*7|0],r:Math.random()*6,vr:(Math.random()-.5)*.4}));
+  let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore();});
+    if(++t<220)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height);})();
+}
+
+/* events */
+$('#roll').onclick=roll;$('#reset').onclick=newGame;$('#again').onclick=newGame;
+$('#seg').onclick=e=>{const n=e.target.dataset.n;if(n){count=+n;build();newGame();}};
+$('#names').oninput=e=>{names[e.target.dataset.i]=e.target.value;layout();ui();};
+build();newGame();
+</script>
+</body>
+</html>
